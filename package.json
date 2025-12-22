@@ -1,0 +1,37 @@
+{
+  "name": "twitch-ai-viewers",
+  "version": "1.0.0",
+  "description": "AI-powered virtual viewers for Twitch streamers with intelligent, context-aware chat interactions",
+  "main": "dist/main.js",
+  "scripts": {
+    "dev": "ts-node src/main.ts",
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "twitch",
+    "ai",
+    "bot",
+    "viewers",
+    "chat",
+    "streaming"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@types/node": "^20.10.0",
+    "axios": "^1.6.2",
+    "dotenv": "^16.3.1",
+    "fluent-ffmpeg": "^2.1.2",
+    "form-data": "^4.0.0",
+    "tmi.js": "^1.8.5",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "@types/fluent-ffmpeg": "^2.1.24",
+    "@types/tmi.js": "^1.8.6",
+    "ts-node": "^10.9.2",
+    "typescript": "^4.9.5"
+  }
+}
