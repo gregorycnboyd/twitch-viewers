@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import { AIService } from './ai';
+import { AIService, AIProvider } from './ai';
 import { TwitchBot, BotManager, BotConfig } from './bot';
 import logger from './logger';
 
@@ -8,7 +8,8 @@ dotenv.config();
 
 interface AppConfig {
   channel: string;
-  groqApiKey: string;
+  aiProvider: AIProvider;
+  aiApiKey: string;
   transcriptDuration: number;
   messageInterval: number;
   originalLanguage: string;
@@ -26,12 +27,13 @@ class TwitchAIViewers {
     this.config = config;
 
     // Initialize AI service
-    this.aiService = new AIService(
-      config.groqApiKey,
-      config.channel,
-      config.transcriptDuration,
-      config.originalLanguage
-    );
+    this.aiService = new AIService({
+      provider: config.aiProvider,
+      apiKey: config.aiApiKey,
+      channelName: config.channel,
+      transcriptDuration: config.transcriptDuration,
+      originalLanguage: config.originalLanguage,
+    });
 
     // Initialize bot manager
     this.botManager = new BotManager();
@@ -52,6 +54,7 @@ class TwitchAIViewers {
       logger.info('Starting Twitch AI Viewers...');
       logger.info('='.repeat(60));
       logger.info(`Channel: ${this.config.channel}`);
+      logger.info(`AI Provider: ${this.config.aiProvider.toUpperCase()}`);
       logger.info(`Number of bots: ${this.config.bots.length}`);
       logger.info(`Transcript duration: ${this.config.transcriptDuration}s`);
       logger.info(`Message interval: ${this.config.messageInterval}ms`);
@@ -156,16 +159,30 @@ class TwitchAIViewers {
  * Load configuration from environment variables
  */
 function loadConfig(): AppConfig {
-  const requiredVars = [
-    'TWITCH_CHANNEL',
-    'GROQ_API_KEY',
-  ];
+  // Check for Twitch channel
+  if (!process.env.TWITCH_CHANNEL) {
+    throw new Error('Missing required environment variable: TWITCH_CHANNEL');
+  }
 
-  // Check required variables
-  for (const varName of requiredVars) {
-    if (!process.env[varName]) {
-      throw new Error(`Missing required environment variable: ${varName}`);
+  // Determine AI provider
+  const aiProvider = (process.env.AI_PROVIDER || 'groq').toLowerCase() as AIProvider;
+
+  if (aiProvider !== 'groq' && aiProvider !== 'openai') {
+    throw new Error(`Invalid AI_PROVIDER: ${aiProvider}. Must be 'groq' or 'openai'`);
+  }
+
+  // Get the appropriate API key based on provider
+  let aiApiKey: string;
+  if (aiProvider === 'groq') {
+    if (!process.env.GROQ_API_KEY) {
+      throw new Error('GROQ_API_KEY is required when AI_PROVIDER is groq');
     }
+    aiApiKey = process.env.GROQ_API_KEY;
+  } else {
+    if (!process.env.OPENAI_API_KEY) {
+      throw new Error('OPENAI_API_KEY is required when AI_PROVIDER is openai');
+    }
+    aiApiKey = process.env.OPENAI_API_KEY;
   }
 
   // Load bot configurations
@@ -200,7 +217,8 @@ function loadConfig(): AppConfig {
 
   return {
     channel: process.env.TWITCH_CHANNEL!,
-    groqApiKey: process.env.GROQ_API_KEY!,
+    aiProvider,
+    aiApiKey,
     transcriptDuration: parseInt(process.env.TRANSCRIPT_DURATION || '30'),
     messageInterval: parseInt(process.env.MESSAGE_INTERVAL || '5000'),
     originalLanguage: process.env.ORIGINAL_STREAM_LANGUAGE || 'en',

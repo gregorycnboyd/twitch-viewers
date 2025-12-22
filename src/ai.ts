@@ -1,8 +1,11 @@
 import axios from 'axios';
+import OpenAI from 'openai';
 import ffmpeg from 'fluent-ffmpeg';
-import { createWriteStream, unlinkSync, existsSync, readFileSync } from 'fs';
+import { createWriteStream, unlinkSync, existsSync, readFileSync, createReadStream } from 'fs';
 import { join } from 'path';
 import logger from './logger';
+
+export type AIProvider = 'groq' | 'openai';
 
 export interface TranscriptionResult {
   text: string;
@@ -16,23 +19,38 @@ export interface MessageGenerationContext {
   gameName?: string;
 }
 
+export interface AIServiceConfig {
+  provider: AIProvider;
+  apiKey: string;
+  channelName: string;
+  transcriptDuration?: number;
+  originalLanguage?: string;
+}
+
 export class AIService {
-  private groqApiKey: string;
+  private provider: AIProvider;
+  private apiKey: string;
   private groqApiUrl = 'https://api.groq.com/openai/v1';
+  private openaiClient?: OpenAI;
   private streamUrl: string;
   private transcriptDuration: number;
   private originalLanguage: string;
 
-  constructor(
-    groqApiKey: string,
-    channelName: string,
-    transcriptDuration: number = 30,
-    originalLanguage: string = 'en'
-  ) {
-    this.groqApiKey = groqApiKey;
-    this.streamUrl = `https://twitch.tv/${channelName}`;
-    this.transcriptDuration = transcriptDuration;
-    this.originalLanguage = originalLanguage;
+  constructor(config: AIServiceConfig) {
+    this.provider = config.provider;
+    this.apiKey = config.apiKey;
+    this.streamUrl = `https://twitch.tv/${config.channelName}`;
+    this.transcriptDuration = config.transcriptDuration || 30;
+    this.originalLanguage = config.originalLanguage || 'en';
+
+    // Initialize OpenAI client if using OpenAI
+    if (this.provider === 'openai') {
+      this.openaiClient = new OpenAI({
+        apiKey: this.apiKey,
+      });
+    }
+
+    logger.info(`AI Service initialized with provider: ${this.provider}`);
   }
 
   /**
@@ -85,13 +103,13 @@ export class AIService {
   /**
    * Transcribes audio file using Groq's Whisper API
    */
-  async transcribeAudio(audioPath: string): Promise<TranscriptionResult> {
+  private async transcribeAudioGroq(audioPath: string): Promise<TranscriptionResult> {
     try {
       if (!existsSync(audioPath)) {
         throw new Error(`Audio file not found: ${audioPath}`);
       }
 
-      logger.info('Transcribing audio...');
+      logger.info('Transcribing audio with Groq...');
 
       const audioBuffer = readFileSync(audioPath);
       const FormData = require('form-data');
@@ -110,7 +128,7 @@ export class AIService {
         formData,
         {
           headers: {
-            'Authorization': `Bearer ${this.groqApiKey}`,
+            'Authorization': `Bearer ${this.apiKey}`,
             ...formData.getHeaders(),
           },
         }
@@ -134,9 +152,55 @@ export class AIService {
   }
 
   /**
-   * Generates contextual chat messages based on transcript and context
+   * Transcribes audio file using OpenAI's Whisper API
    */
-  async generateMessage(context: MessageGenerationContext): Promise<string> {
+  private async transcribeAudioOpenAI(audioPath: string): Promise<TranscriptionResult> {
+    try {
+      if (!existsSync(audioPath)) {
+        throw new Error(`Audio file not found: ${audioPath}`);
+      }
+
+      if (!this.openaiClient) {
+        throw new Error('OpenAI client not initialized');
+      }
+
+      logger.info('Transcribing audio with OpenAI...');
+
+      const transcription = await this.openaiClient.audio.transcriptions.create({
+        file: createReadStream(audioPath),
+        model: 'whisper-1',
+        language: this.originalLanguage,
+        response_format: 'json',
+      });
+
+      const text = transcription.text || '';
+      logger.info(`Transcription: "${text}"`);
+
+      return {
+        text: text,
+        language: this.originalLanguage,
+      };
+    } catch (error: any) {
+      logger.error(`OpenAI transcription error: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Transcribes audio file using the configured provider
+   */
+  async transcribeAudio(audioPath: string): Promise<TranscriptionResult> {
+    if (this.provider === 'groq') {
+      return this.transcribeAudioGroq(audioPath);
+    } else {
+      return this.transcribeAudioOpenAI(audioPath);
+    }
+  }
+
+  /**
+   * Generates contextual chat messages using Groq
+   */
+  private async generateMessageGroq(context: MessageGenerationContext): Promise<string> {
     try {
       const { transcript, chatHistory, channelName, gameName } = context;
 
@@ -184,7 +248,7 @@ Current stream content: "${transcript}"`;
         },
         {
           headers: {
-            'Authorization': `Bearer ${this.groqApiKey}`,
+            'Authorization': `Bearer ${this.apiKey}`,
             'Content-Type': 'application/json',
           },
         }
@@ -195,7 +259,7 @@ Current stream content: "${transcript}"`;
       // Remove quotes if the AI wrapped the message in them
       const cleanedMessage = message.replace(/^["']|["']$/g, '');
 
-      logger.info(`Generated message: "${cleanedMessage}"`);
+      logger.info(`Generated message (Groq): "${cleanedMessage}"`);
       return cleanedMessage;
     } catch (error: any) {
       if (error.response) {
@@ -204,6 +268,81 @@ Current stream content: "${transcript}"`;
         logger.error(`Message generation error: ${error.message}`);
       }
       throw error;
+    }
+  }
+
+  /**
+   * Generates contextual chat messages using OpenAI
+   */
+  private async generateMessageOpenAI(context: MessageGenerationContext): Promise<string> {
+    try {
+      const { transcript, chatHistory, channelName, gameName } = context;
+
+      if (!transcript || transcript.trim().length === 0) {
+        logger.warn('Empty transcript, skipping message generation');
+        return '';
+      }
+
+      if (!this.openaiClient) {
+        throw new Error('OpenAI client not initialized');
+      }
+
+      const systemPrompt = `You are an engaged viewer watching ${channelName}'s Twitch stream${gameName ? ` playing ${gameName}` : ''}.
+Your goal is to generate natural, context-aware chat messages that feel authentic.
+
+Guidelines:
+- Keep messages brief (10-40 characters typically)
+- React naturally to what's happening in the stream
+- Use casual language and appropriate emojis occasionally
+- Don't be overly repetitive
+- Be supportive and positive
+- Match the energy of the stream
+- Don't always ask questions; sometimes just react or comment
+- Avoid being too formal or robotic
+
+Recent chat context:
+${chatHistory.slice(-5).join('\n') || 'No recent chat history'}
+
+Current stream content: "${transcript}"`;
+
+      const completion = await this.openaiClient.chat.completions.create({
+        model: 'gpt-4o-mini',
+        messages: [
+          {
+            role: 'system',
+            content: systemPrompt,
+          },
+          {
+            role: 'user',
+            content: 'Generate a single, natural chat message based on what you just heard.',
+          },
+        ],
+        temperature: 0.9,
+        max_tokens: 100,
+        top_p: 1,
+      });
+
+      const message = completion.choices[0]?.message?.content?.trim() || '';
+
+      // Remove quotes if the AI wrapped the message in them
+      const cleanedMessage = message.replace(/^["']|["']$/g, '');
+
+      logger.info(`Generated message (OpenAI): "${cleanedMessage}"`);
+      return cleanedMessage;
+    } catch (error: any) {
+      logger.error(`OpenAI message generation error: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /**
+   * Generates contextual chat messages based on transcript and context
+   */
+  async generateMessage(context: MessageGenerationContext): Promise<string> {
+    if (this.provider === 'groq') {
+      return this.generateMessageGroq(context);
+    } else {
+      return this.generateMessageOpenAI(context);
     }
   }
 

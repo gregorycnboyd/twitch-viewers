@@ -21,9 +21,10 @@ Perfect for:
 - Configurable capture duration
 
 ### AI Integration
-- Smart transcription via Whisper (Groq API)
+- **Dual AI Provider Support**: Choose between Groq or OpenAI (ChatGPT)
+- Smart transcription via Whisper API
 - Multi-language support
-- Context-aware message generation
+- Context-aware message generation with GPT models
 - Natural conversation flow
 
 ### Chat Interaction
@@ -35,6 +36,7 @@ Perfect for:
 
 ### Configuration
 - Flexible environment-based settings
+- Choice of AI provider (Groq or OpenAI)
 - Support for single or multiple bot accounts
 - Customizable timing and language settings
 - Easy setup process
@@ -44,7 +46,9 @@ Perfect for:
 - **Node.js** version 14 or higher
 - **FFmpeg** installed on your system
 - **Twitch Developer Account** for API access
-- **Groq API Key** for AI services
+- **AI API Key** - Choose one:
+  - **Groq API Key** (recommended - free tier available, faster)
+  - **OpenAI API Key** (ChatGPT - requires paid account)
 
 ### Installing FFmpeg
 
@@ -84,6 +88,22 @@ cp .env.example .env
 
 ## Configuration
 
+### Choosing Your AI Provider
+
+The application supports two AI providers:
+
+**Groq (Recommended for beginners)**
+- Free tier available with generous limits
+- Fast inference speeds
+- Uses Whisper for transcription and Mixtral for chat
+- Great for testing and development
+
+**OpenAI (ChatGPT)**
+- Requires paid OpenAI account
+- Uses Whisper-1 for transcription and GPT-4o-mini for chat
+- High-quality, natural responses
+- More expensive but excellent quality
+
 ### Required Environment Variables
 
 Edit your `.env` file with the following settings:
@@ -92,8 +112,14 @@ Edit your `.env` file with the following settings:
 # Twitch Configuration
 TWITCH_CHANNEL=your_channel_name
 
-# AI Configuration
+# AI Provider (choose 'groq' or 'openai')
+AI_PROVIDER=groq
+
+# AI API Keys (set the one matching your provider)
 GROQ_API_KEY=your_groq_api_key_here
+# OPENAI_API_KEY=your_openai_api_key_here
+
+# AI Configuration
 ORIGINAL_STREAM_LANGUAGE=en
 
 # Timing Configuration
@@ -111,11 +137,20 @@ MESSAGE_INTERVAL=5000
 2. Register a new application
 3. Get your OAuth token from [Twitch Chat OAuth Password Generator](https://twitchapps.com/tmi/)
 
-#### Groq API Key
+#### Groq API Key (Option 1)
 
 1. Sign up at [Groq Console](https://console.groq.com/)
 2. Create a new API key
-3. Copy the key to your `.env` file
+3. Set `AI_PROVIDER=groq` in your `.env` file
+4. Add your key as `GROQ_API_KEY` in `.env`
+
+#### OpenAI API Key (Option 2)
+
+1. Sign up at [OpenAI Platform](https://platform.openai.com/)
+2. Add credits to your account (required for API usage)
+3. Create a new API key
+4. Set `AI_PROVIDER=openai` in your `.env` file
+5. Add your key as `OPENAI_API_KEY` in `.env`
 
 ### Bot Configuration Options
 
@@ -140,7 +175,9 @@ BOT3_OAUTH_TOKEN=oauth:bot3_oauth_token
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `TWITCH_CHANNEL` | - | Your Twitch channel name (required) |
-| `GROQ_API_KEY` | - | Your Groq API key (required) |
+| `AI_PROVIDER` | `groq` | AI provider to use: `groq` or `openai` |
+| `GROQ_API_KEY` | - | Your Groq API key (required if using Groq) |
+| `OPENAI_API_KEY` | - | Your OpenAI API key (required if using OpenAI) |
 | `ORIGINAL_STREAM_LANGUAGE` | `en` | Stream language code (en, es, fr, etc.) |
 | `TRANSCRIPT_DURATION` | `30` | Audio capture duration in seconds |
 | `MESSAGE_INTERVAL` | `5000` | Delay between messages in milliseconds |
@@ -170,9 +207,9 @@ Press `Ctrl+C` to gracefully shutdown the application.
 ## How It Works
 
 1. **Audio Capture**: The system connects to your Twitch stream and captures audio segments using FFmpeg
-2. **Transcription**: Audio is processed and transcribed to text using Whisper AI via Groq API
+2. **Transcription**: Audio is processed and transcribed to text using Whisper AI (via Groq or OpenAI)
 3. **Context Analysis**: The AI analyzes the transcribed content along with recent chat history
-4. **Message Generation**: Natural, context-aware messages are generated based on the stream content
+4. **Message Generation**: Natural, context-aware messages are generated using AI (Mixtral for Groq, GPT-4o-mini for OpenAI)
 5. **Chat Delivery**: Messages are sent to Twitch chat through bot accounts with rate limiting
 
 ## Project Structure
@@ -205,11 +242,12 @@ Error: Failed to connect bot
 ```
 **Solution**: Verify your OAuth token is correct and starts with `oauth:`
 
-### Groq API Error
+### AI API Error
 ```
 Error: Groq API error: 401
+Error: OpenAI API error
 ```
-**Solution**: Check that your Groq API key is valid and has not expired
+**Solution**: Check that your API key is valid and has not expired. Ensure you're using the correct key for your configured `AI_PROVIDER`
 
 ### No Audio Captured
 **Solution**: Ensure your stream is live and publicly accessible
@@ -218,6 +256,7 @@ Error: Groq API error: 401
 
 - **Twitch**: Bots can send ~20 messages per 30 seconds
 - **Groq**: Check your plan limits at [Groq Console](https://console.groq.com/)
+- **OpenAI**: Check your usage and limits at [OpenAI Platform](https://platform.openai.com/usage)
 
 The application includes built-in rate limiting to stay within these limits.
 
@@ -249,8 +288,9 @@ For issues and questions:
 ## Acknowledgments
 
 - Built with [tmi.js](https://github.com/tmijs/tmi.js) for Twitch chat
-- Powered by [Groq](https://groq.com/) for AI services
+- AI powered by [Groq](https://groq.com/) and [OpenAI](https://openai.com/)
 - Audio processing with [FFmpeg](https://ffmpeg.org/)
+- TypeScript and Node.js runtime
 
 ---
 
