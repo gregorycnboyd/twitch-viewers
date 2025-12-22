@@ -62,7 +62,7 @@ export class TwitchBot {
       });
     });
 
-    this.client.on('error', (err) => {
+    this.client.on('error' as any, (err: any) => {
       logger.error(`Bot error: ${err.message}`);
     });
   }
