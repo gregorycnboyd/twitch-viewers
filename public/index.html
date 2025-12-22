@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Twitch AI Viewers Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🎮 Twitch AI Viewers Dashboard</h1>
+            <div class="status-indicator">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Stopped</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Setup Section (shown if not configured) -->
+            <div id="setupSection" class="section hidden">
+                <h2>⚙️ Initial Setup</h2>
+                <p class="subtitle">Configure your bot to get started</p>
+
+                <form id="setupForm" class="form">
+                    <div class="form-group">
+                        <label for="twitchChannel">Twitch Channel Name</label>
+                        <input type="text" id="twitchChannel" placeholder="your_channel_name" required>
+                        <small>The channel where you stream (without @)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="aiProvider">AI Provider</label>
+                        <select id="aiProvider" required>
+                            <option value="groq">Groq (Free - Recommended)</option>
+                            <option value="openai">OpenAI (ChatGPT - Paid)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="groqKeyGroup">
+                        <label for="groqApiKey">Groq API Key</label>
+                        <input type="password" id="groqApiKey" placeholder="gsk_...">
+                        <button type="button" class="btn-link" onclick="window.open('https://console.groq.com/', '_blank')">
+                            Get API Key →
+                        </button>
+                    </div>
+
+                    <div class="form-group hidden" id="openaiKeyGroup">
+                        <label for="openaiApiKey">OpenAI API Key</label>
+                        <input type="password" id="openaiApiKey" placeholder="sk-...">
+                        <button type="button" class="btn-link" onclick="window.open('https://platform.openai.com/api-keys', '_blank')">
+                            Get API Key →
+                        </button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="botUsername">Bot Username</label>
+                        <input type="text" id="botUsername" placeholder="your_bot_username" required>
+                        <small>Your Twitch bot account username</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="botOauthToken">Bot OAuth Token</label>
+                        <input type="password" id="botOauthToken" placeholder="oauth:..." required>
+                        <button type="button" class="btn-link" onclick="window.open('https://twitchapps.com/tmi/', '_blank')">
+                            Get OAuth Token →
+                        </button>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="language">Stream Language</label>
+                            <select id="language">
+                                <option value="en">English</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                                <option value="de">German</option>
+                                <option value="pt">Portuguese</option>
+                                <option value="ja">Japanese</option>
+                                <option value="ko">Korean</option>
+                                <option value="zh">Chinese</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="transcriptDuration">Audio Duration (seconds)</label>
+                            <input type="number" id="transcriptDuration" value="30" min="10" max="120">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="messageInterval">Message Interval (ms)</label>
+                            <input type="number" id="messageInterval" value="5000" min="1000" max="30000">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Save Configuration</button>
+                </form>
+            </div>
+
+            <!-- Dashboard Section (shown when configured) -->
+            <div id="dashboardSection" class="section hidden">
+                <!-- Control Panel -->
+                <div class="card">
+                    <h2>🎛️ Control Panel</h2>
+                    <div class="control-panel">
+                        <button id="startBtn" class="btn btn-success btn-large">
+                            ▶️ Start Bot
+                        </button>
+                        <button id="stopBtn" class="btn btn-danger btn-large" disabled>
+                            ⏹️ Stop Bot
+                        </button>
+                        <button id="settingsBtn" class="btn btn-secondary">
+                            ⚙️ Settings
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📺</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Channel</div>
+                            <div class="stat-value" id="statChannel">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🤖</div>
+                        <div class="stat-content">
+                            <div class="stat-label">AI Provider</div>
+                            <div class="stat-value" id="statProvider">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💬</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Messages Sent</div>
+                            <div class="stat-value" id="statMessages">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Uptime</div>
+                            <div class="stat-value" id="statUptime">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Log -->
+                <div class="card">
+                    <h2>📋 Activity Log</h2>
+                    <div id="activityLog" class="activity-log">
+                        <div class="log-entry log-info">
+                            <span class="log-time">[--:--:--]</span>
+                            <span class="log-message">Waiting to start...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Made with ❤️ for the Twitch streaming community</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

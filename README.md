@@ -12,7 +12,34 @@ Perfect for:
 - Content creators testing new material
 - Language learners practicing in different languages
 
-## 🚀 Quick Start (Easy Setup)
+## 🖥️ Web Dashboard (Easiest Way!)
+
+**NEW!** We now have a beautiful web dashboard that makes everything super easy!
+
+```bash
+# Clone and install
+git clone https://github.com/gregorycnboyd/twitch-viewers.git
+cd twitch-viewers
+npm install
+
+# Start the web dashboard
+npm run ui
+```
+
+Then open **http://localhost:3000** in your browser!
+
+The dashboard lets you:
+- ✅ Configure everything through an easy web form
+- ✅ Start/stop the bot with one click
+- ✅ See real-time stats and activity logs
+- ✅ Test your API keys instantly
+- ✅ No command line knowledge needed!
+
+**This is the recommended way for beginners!**
+
+---
+
+## 🚀 Quick Start (Command Line Setup)
 
 **Want to skip the manual setup? Use our automated wizard!**
 
