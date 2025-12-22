@@ -12,6 +12,36 @@ Perfect for:
 - Content creators testing new material
 - Language learners practicing in different languages
 
+## 🚀 Quick Start (Easy Setup)
+
+**Want to skip the manual setup? Use our automated wizard!**
+
+```bash
+# Clone the repository
+git clone https://github.com/gregorycnboyd/twitch-viewers.git
+cd twitch-viewers
+
+# Install dependencies
+npm install
+
+# Run the setup wizard (it will guide you through everything!)
+npm run setup
+
+# Once setup is complete, start the bot
+npm start
+```
+
+The setup wizard will:
+- ✅ Check if you have everything installed
+- ✅ Guide you to get your API keys
+- ✅ Help you set up your Twitch bot account
+- ✅ Create your configuration file automatically
+- ✅ Offer to install and build everything for you
+
+**That's it!** Just answer the questions and you're ready to go!
+
+---
+
 ## Features
 
 ### Audio Processing

@@ -4,6 +4,7 @@
   "description": "AI-powered virtual viewers for Twitch streamers with intelligent, context-aware chat interactions",
   "main": "dist/main.js",
   "scripts": {
+    "setup": "node setup.js",
     "dev": "ts-node src/main.ts",
     "build": "tsc",
     "start": "node dist/main.js",
