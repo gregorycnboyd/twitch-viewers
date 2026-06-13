@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCRAPFALL — Solo ARC Raider</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "./lib/three.module.min.js" } }
+  </script>
+</head>
+<body>
+
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ============================== MAIN MENU ============================== -->
+  <div id="screen-menu" class="screen">
+    <div class="menu-box">
+      <h1 class="title">SCRAP<span>FALL</span></h1>
+      <p class="tagline" id="menu-stats"></p>
+      <button id="btn-play" class="big">ENTER BASE</button>
+      <button id="btn-help">Controls</button>
+      <button id="btn-reset" class="danger">Reset Save</button>
+      <label class="vol-row">Volume <input type="range" id="vol-slider" min="0" max="1" step="0.05"></label>
+      <p class="fineprint">A single-player, third-person extraction looter.<br>
+        Go topside, scavenge the ruins, fight the ARC machines, extract, craft, repeat.</p>
+    </div>
+  </div>
+
+  <!-- ============================== BASE ============================== -->
+  <div id="screen-base" class="screen hidden">
+    <div class="base-layout">
+      <header class="base-header">
+        <h2>THE DEN <span class="base-sub">— underground base</span></h2>
+        <div id="base-stats"></div>
+        <div class="base-header-btns">
+          <button id="btn-base-menu">Main Menu</button>
+          <button id="btn-deploy" class="big accent">DEPLOY TOPSIDE ▲</button>
+        </div>
+      </header>
+      <div id="base-note" class="base-note hidden"></div>
+      <div class="base-panels">
+        <section class="panel">
+          <h3>STASH <span class="hint">safe storage</span></h3>
+          <div id="stash-list" class="item-list"></div>
+        </section>
+        <section class="panel">
+          <h3>LOADOUT <span class="hint">what you take topside</span></h3>
+          <div class="slot-label">Weapon</div>
+          <div id="weapon-slot"></div>
+          <div class="slot-label">Backpack <span id="pack-cap" class="hint"></span></div>
+          <div id="pack-list" class="item-list"></div>
+          <p class="warning-text">⚠ If you die topside, your weapon and backpack are lost. Stash is safe.</p>
+        </section>
+        <section class="panel">
+          <h3>WORKBENCH <span class="hint">crafts from stash</span></h3>
+          <div id="craft-list" class="item-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== RAID ============================== -->
+  <div id="screen-raid" class="screen transparent hidden">
+    <div id="hud" class="hidden">
+      <div id="vignette"></div>
+
+      <div id="crosshair">
+        <div class="ch-dot"></div>
+        <div class="ch-line ch-t"></div><div class="ch-line ch-b"></div>
+        <div class="ch-line ch-l"></div><div class="ch-line ch-r"></div>
+      </div>
+      <div id="hitmarker">✕</div>
+
+      <div id="msg-log"></div>
+
+      <div class="hud-top-right">
+        <div id="raid-timer">9:00</div>
+        <div id="extract-info"></div>
+      </div>
+
+      <div class="hud-bottom-left">
+        <div class="hp-bar"><div id="hp-fill"></div></div>
+        <div class="hp-row"><span id="hp-text">100</span> HP &nbsp;·&nbsp; <span class="key">Q</span> Bandage ×<span id="band-count">0</span></div>
+      </div>
+
+      <div class="hud-bottom-right">
+        <div id="weapon-name">UNARMED</div>
+        <div class="ammo-row"><span id="ammo-mag">-</span> / <span id="ammo-reserve">-</span></div>
+        <div class="nade-row"><span class="key">G</span> Grenade ×<span id="nade-count">0</span></div>
+      </div>
+
+      <div id="prompt" class="hidden"></div>
+
+      <div id="castbar" class="hidden">
+        <div id="castbar-label"></div>
+        <div class="castbar-track"><div id="castbar-fill"></div></div>
+      </div>
+
+      <div id="fx-layer"></div>
+
+      <!-- Loot panel -->
+      <div id="loot-panel" class="game-panel hidden">
+        <h3 id="loot-title">Container</h3>
+        <div id="loot-list" class="item-list"></div>
+        <div class="panel-btns">
+          <button id="btn-take-all" class="accent">Take All</button>
+          <button id="btn-loot-close">Close [E]</button>
+        </div>
+      </div>
+
+      <!-- Inventory panel -->
+      <div id="inv-panel" class="game-panel hidden">
+        <h3>BACKPACK <span id="inv-cap-label" class="hint"></span></h3>
+        <div id="inv-weapon" class="inv-weapon"></div>
+        <div id="inv-list" class="item-list"></div>
+        <div class="panel-btns">
+          <button id="btn-inv-close">Close [Tab]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="overlay-box">
+        <h2>PAUSED</h2>
+        <button id="btn-resume" class="big">Resume</button>
+        <button id="btn-abandon" class="danger">Abandon Raid (lose gear)</button>
+        <label class="vol-row">Volume <input type="range" id="vol-slider-2" min="0" max="1" step="0.05"></label>
+        <div class="controls-mini">
+          WASD move · Shift sprint · Space jump · Mouse aim · LMB fire · RMB ADS<br>
+          R reload · E interact · Q bandage · G grenade · Tab backpack
+        </div>
+      </div>
+    </div>
+
+    <!-- Raid summary -->
+    <div id="summary-overlay" class="overlay hidden">
+      <div class="overlay-box wide">
+        <h2 id="sum-title"></h2>
+        <p id="sum-sub"></p>
+        <div id="sum-list" class="item-list"></div>
+        <button id="btn-continue" class="big accent">Return to Base</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== HELP ============================== -->
+  <div id="help-overlay" class="overlay hidden">
+    <div class="overlay-box wide">
+      <h2>HOW TO PLAY</h2>
+      <div class="help-cols">
+        <div>
+          <h4>The loop</h4>
+          <p>Deploy topside, loot crates, chests and ground salvage, and destroy ARC
+          machines for rare parts. Reach a green extraction beacon and hold position
+          to get out alive. Back at base, stash your haul and craft better guns,
+          grenades and meds — then go again.</p>
+          <p class="warning-text">Die topside and you lose everything you carried.
+          Your stash at base is always safe.</p>
+          <h4>The machines</h4>
+          <p><b>Tick</b> — small swarmer, lunges at you up close.<br>
+          <b>Wasp</b> — flying drone, fires energy bolts from range.<br>
+          <b>Sentinel</b> — heavy walker with a burst cannon. Drops the best salvage.</p>
+        </div>
+        <div>
+          <h4>Controls</h4>
+          <table class="keys-table">
+            <tr><td><span class="key">W A S D</span></td><td>Move</td></tr>
+            <tr><td><span class="key">Shift</span></td><td>Sprint</td></tr>
+            <tr><td><span class="key">Space</span></td><td>Jump</td></tr>
+            <tr><td><span class="key">Mouse</span></td><td>Look / aim</td></tr>
+            <tr><td><span class="key">LMB</span></td><td>Fire</td></tr>
+            <tr><td><span class="key">RMB</span></td><td>Aim down sights</td></tr>
+            <tr><td><span class="key">R</span></td><td>Reload</td></tr>
+            <tr><td><span class="key">E</span></td><td>Interact / loot</td></tr>
+            <tr><td><span class="key">Q</span></td><td>Use bandage</td></tr>
+            <tr><td><span class="key">G</span></td><td>Throw grenade</td></tr>
+            <tr><td><span class="key">Tab</span></td><td>Backpack</td></tr>
+            <tr><td><span class="key">Esc</span></td><td>Pause</td></tr>
+          </table>
+        </div>
+      </div>
+      <button id="btn-help-close" class="big">Got it</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

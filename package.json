@@ -10,7 +10,8 @@
     "start": "node dist/main.js",
     "ui": "ts-node src/server.ts",
     "start:ui": "npm run build && node dist/server.js",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "game": "node game/serve.js"
   },
   "keywords": [
     "twitch",

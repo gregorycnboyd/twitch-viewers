@@ -1,0 +1,271 @@
+/* SCRAPFALL — UI stylesheet */
+
+:root {
+  --bg: #0a0d12;
+  --panel: #11161dee;
+  --panel-border: #2a3644;
+  --text: #cfd8e0;
+  --dim: #7d8a96;
+  --accent: #39e6a0;
+  --accent-dim: #1d8f63;
+  --warn: #ffd166;
+  --danger: #ff5a5a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  user-select: none;
+}
+
+#game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+.hidden { display: none !important; }
+
+.screen {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  overflow-y: auto;
+  z-index: 10;
+}
+.screen.transparent { background: transparent; pointer-events: none; overflow: hidden; }
+.screen.transparent > * { pointer-events: auto; }
+
+button {
+  background: #1a2230;
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  padding: 6px 14px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background 0.12s, border-color 0.12s;
+}
+button:hover:not(:disabled) { background: #243246; border-color: #3d5163; }
+button:disabled { opacity: 0.35; cursor: default; }
+button.big { font-size: 16px; padding: 12px 28px; letter-spacing: 0.12em; }
+button.accent { background: var(--accent-dim); border-color: var(--accent); color: #eafff5; }
+button.accent:hover:not(:disabled) { background: #26ab78; }
+button.danger { border-color: #6b2a2a; color: #ff9c9c; }
+button.danger:hover:not(:disabled) { background: #3a1d1d; border-color: var(--danger); }
+
+.key {
+  display: inline-block;
+  background: #1c2634; border: 1px solid #3b4b5e; border-bottom-width: 2px;
+  border-radius: 3px; padding: 0 6px; font-size: 11px; font-weight: 600;
+  font-family: monospace; color: #b9d0e4;
+}
+
+.hint { color: var(--dim); font-size: 11px; font-weight: normal; letter-spacing: 0.05em; }
+.empty { color: var(--dim); font-style: italic; padding: 10px; font-size: 13px; }
+.warning-text { color: var(--warn); font-size: 12px; margin-top: 10px; }
+
+/* ============================== MENU ============================== */
+
+#screen-menu {
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 30%, #16202e 0%, var(--bg) 70%);
+}
+.menu-box { text-align: center; display: flex; flex-direction: column; gap: 14px; width: 360px; padding: 20px; }
+.title {
+  font-size: 64px; letter-spacing: 0.18em; font-weight: 800; color: #e8eef4;
+  text-shadow: 0 0 30px rgba(57, 230, 160, 0.25);
+}
+.title span { color: var(--accent); }
+.tagline { color: var(--dim); font-size: 14px; min-height: 20px; }
+.fineprint { color: #4d5965; font-size: 11px; line-height: 1.6; margin-top: 8px; }
+.vol-row { color: var(--dim); font-size: 12px; display: flex; align-items: center; gap: 10px; justify-content: center; }
+.vol-row input { flex: 0 0 140px; accent-color: var(--accent); }
+
+/* ============================== BASE ============================== */
+
+#screen-base {
+  background:
+    linear-gradient(180deg, #0d1219 0%, #0a0d12 100%);
+}
+.base-layout { max-width: 1280px; margin: 0 auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-height: 100%; }
+.base-header {
+  display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+  border-bottom: 1px solid var(--panel-border); padding-bottom: 12px;
+}
+.base-header h2 { letter-spacing: 0.15em; font-size: 22px; color: #e8eef4; }
+.base-sub { color: var(--dim); font-size: 12px; letter-spacing: 0.05em; font-weight: normal; }
+#base-stats { color: var(--dim); font-size: 13px; flex: 1; }
+#base-stats b { color: var(--text); }
+.base-header-btns { display: flex; gap: 10px; }
+.base-note {
+  background: #15241d; border: 1px solid var(--accent-dim); color: var(--accent);
+  padding: 8px 14px; font-size: 13px; border-radius: 3px;
+}
+.base-panels { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; align-items: start; }
+@media (max-width: 980px) { .base-panels { grid-template-columns: 1fr; } }
+
+.panel {
+  background: var(--panel); border: 1px solid var(--panel-border); border-radius: 4px;
+  padding: 12px;
+}
+.panel h3 { letter-spacing: 0.12em; font-size: 14px; color: #aebdca; margin-bottom: 10px; }
+.slot-label { color: var(--dim); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; margin: 10px 0 6px; }
+
+.weapon-card { background: #18202c; border: 1px solid var(--panel-border); border-radius: 3px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.weapon-card button { align-self: flex-start; }
+.weapon-card-name { font-size: 15px; font-weight: 600; }
+.weapon-card-stats { color: var(--dim); font-size: 11px; font-family: monospace; }
+
+/* ---- Item lists (shared by base, loot panel, inventory) ---- */
+
+.item-list { display: flex; flex-direction: column; gap: 4px; max-height: 52vh; overflow-y: auto; }
+.item-row {
+  display: flex; align-items: center; gap: 8px;
+  background: #161d27; border: 1px solid #222d3a; border-radius: 3px;
+  padding: 5px 8px; font-size: 13px;
+}
+.item-row button { padding: 3px 8px; font-size: 11px; }
+.item-icon {
+  flex: 0 0 34px; text-align: center; font-family: monospace; font-size: 10px; font-weight: 700;
+  border: 1px solid; border-radius: 3px; padding: 4px 0; color: #dfe7ee; background: #0e141b;
+}
+.item-name { flex: 1; }
+.item-qty { color: var(--dim); font-family: monospace; font-size: 12px; }
+
+.craft-cat { color: var(--accent); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; margin: 8px 0 2px; }
+.craft-row {
+  display: flex; align-items: center; gap: 10px;
+  background: #161d27; border: 1px solid #222d3a; border-radius: 3px; padding: 7px 9px;
+}
+.craft-info { flex: 1; }
+.craft-name { font-size: 13px; font-weight: 600; }
+.craft-cost { font-size: 11px; margin-top: 2px; }
+.cost-ok { color: #79c98c; }
+.cost-missing { color: var(--danger); }
+
+/* ============================== HUD ============================== */
+
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+#hud .game-panel, #hud button { pointer-events: auto; }
+
+#vignette {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(180, 10, 10, 0.55) 100%);
+  transition: opacity 0.08s;
+}
+
+#crosshair {
+  position: absolute; left: 50%; top: 50%; width: 0; height: 0;
+  --spread: 8px;
+}
+.ch-dot { position: absolute; left: -1.5px; top: -1.5px; width: 3px; height: 3px; background: #e8f6ee; border-radius: 50%; opacity: 0.9; }
+.ch-line { position: absolute; background: #e8f6ee; opacity: 0.8; }
+.ch-t { left: -1px; top: calc(-6px - var(--spread)); width: 2px; height: 7px; }
+.ch-b { left: -1px; top: var(--spread); width: 2px; height: 7px; }
+.ch-l { top: -1px; left: calc(-6px - var(--spread)); height: 2px; width: 7px; }
+.ch-r { top: -1px; left: var(--spread); height: 2px; width: 7px; }
+
+#hitmarker {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  color: #ffe9a8; font-size: 22px; font-weight: bold; opacity: 0;
+  text-shadow: 0 0 6px #000; transition: opacity 0.05s;
+}
+
+#msg-log { position: absolute; left: 18px; top: 16px; display: flex; flex-direction: column; gap: 4px; max-width: 380px; }
+.msg {
+  background: rgba(10, 14, 20, 0.75); border-left: 3px solid var(--dim);
+  padding: 5px 10px; font-size: 13px; border-radius: 0 3px 3px 0;
+  transition: opacity 0.8s;
+}
+.msg.fade { opacity: 0; }
+.msg.loot { border-left-color: var(--accent); }
+.msg.kill { border-left-color: #6fb3ff; }
+.msg.warn { border-left-color: var(--warn); }
+.msg.danger { border-left-color: var(--danger); color: #ffc9c9; }
+.msg.info { border-left-color: #9aa7b4; }
+
+.hud-top-right { position: absolute; right: 18px; top: 16px; text-align: right; }
+#raid-timer { font-family: monospace; font-size: 26px; color: #dfe9f2; text-shadow: 0 0 8px #000; }
+#raid-timer.warn { color: var(--danger); }
+#extract-info { color: var(--accent); font-size: 13px; text-shadow: 0 0 6px #000; margin-top: 2px; }
+
+.hud-bottom-left { position: absolute; left: 18px; bottom: 18px; }
+.hp-bar { width: 230px; height: 14px; background: rgba(10, 14, 20, 0.8); border: 1px solid #324354; border-radius: 3px; overflow: hidden; }
+#hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #2fae72, #4fd690); transition: width 0.15s; }
+#hp-fill.low { background: linear-gradient(90deg, #b03030, #e05050); }
+.hp-row { margin-top: 5px; font-size: 13px; color: #b9c6d2; text-shadow: 0 0 6px #000; }
+#hp-text { font-family: monospace; font-size: 15px; color: #fff; }
+
+.hud-bottom-right { position: absolute; right: 18px; bottom: 18px; text-align: right; }
+#weapon-name { font-size: 14px; letter-spacing: 0.1em; color: #b9c6d2; text-shadow: 0 0 6px #000; }
+.ammo-row { font-family: monospace; font-size: 30px; color: #fff; text-shadow: 0 0 8px #000; }
+#ammo-reserve { font-size: 18px; color: var(--dim); }
+.nade-row { font-size: 13px; color: #b9c6d2; margin-top: 3px; text-shadow: 0 0 6px #000; }
+
+#prompt {
+  position: absolute; left: 50%; bottom: 26%; transform: translateX(-50%);
+  background: rgba(10, 14, 20, 0.8); border: 1px solid var(--panel-border);
+  padding: 7px 16px; font-size: 14px; border-radius: 3px; color: #e3ecf3;
+}
+
+#castbar { position: absolute; left: 50%; bottom: 34%; transform: translateX(-50%); width: 260px; text-align: center; }
+#castbar-label { font-size: 12px; color: var(--accent); margin-bottom: 4px; text-shadow: 0 0 6px #000; }
+.castbar-track { height: 8px; background: rgba(10, 14, 20, 0.8); border: 1px solid #324354; border-radius: 3px; overflow: hidden; }
+#castbar-fill { height: 100%; width: 0%; background: var(--accent); }
+
+#fx-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.dmg-text {
+  position: absolute; transform: translate(-50%, -50%);
+  font-family: monospace; font-weight: 700; font-size: 16px;
+  text-shadow: 0 0 4px #000, 0 0 8px #000;
+}
+
+/* ---- In-raid panels ---- */
+
+.game-panel {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 340px; max-height: 70vh; display: flex; flex-direction: column; gap: 10px;
+  background: var(--panel); border: 1px solid var(--panel-border); border-radius: 4px;
+  padding: 14px;
+}
+#loot-panel { left: 50%; transform: translate(-50%, -50%); }
+#inv-panel { right: 30px; }
+.game-panel h3 { letter-spacing: 0.1em; font-size: 14px; color: #aebdca; }
+.panel-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.inv-weapon { color: var(--dim); font-size: 12px; }
+
+/* ============================== OVERLAYS ============================== */
+
+.overlay {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(5, 8, 12, 0.82);
+  display: flex; align-items: center; justify-content: center;
+}
+.overlay-box {
+  background: var(--panel); border: 1px solid var(--panel-border); border-radius: 5px;
+  padding: 28px; width: 380px; text-align: center;
+  display: flex; flex-direction: column; gap: 14px;
+  max-height: 86vh; overflow-y: auto;
+}
+.overlay-box.wide { width: 620px; }
+.overlay-box h2 { letter-spacing: 0.15em; font-size: 24px; }
+.overlay-box h2.success { color: var(--accent); }
+.overlay-box h2.failure { color: var(--danger); }
+#sum-sub { color: var(--dim); font-size: 13px; }
+#sum-list { text-align: left; }
+.controls-mini { color: var(--dim); font-size: 11px; line-height: 1.8; }
+
+.help-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; text-align: left; }
+@media (max-width: 700px) { .help-cols { grid-template-columns: 1fr; } }
+.help-cols h4 { color: var(--accent); letter-spacing: 0.1em; font-size: 13px; margin-bottom: 6px; }
+.help-cols p { font-size: 13px; line-height: 1.6; color: #b9c6d2; margin-bottom: 12px; }
+.keys-table { border-collapse: collapse; font-size: 13px; }
+.keys-table td { padding: 3px 10px 3px 0; color: #b9c6d2; }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #0d1117; }
+::-webkit-scrollbar-thumb { background: #2a3644; border-radius: 4px; }
